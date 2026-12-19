@@ -1,8 +1,8 @@
 # YouTube Skip Helfer
 
-**[⬇ APK 1.4 herunterladen / Download APK 1.4](YouTubeSkipHelfer-1.4.apk)**
+**[⬇ Neueste APK herunterladen / Download latest APK](https://github.com/Scarhand1988/YouTubeSkipHelfer-APK/releases/latest/download/YouTubeSkipHelfer.apk)**
 
-SHA-256: `a6d43a1a22d8426c3789908a5d1a7689fef07b5a66d42f1640f6ab2a1183af0a`
+Alle Versionen / All versions: [Releases](https://github.com/Scarhand1988/YouTubeSkipHelfer-APK/releases)
 
 [Deutsch](#deutsch) · [English](#english)
 
@@ -26,7 +26,7 @@ Eine kleine Android-App, die in der offiziellen YouTube-App automatisch auf den 
 
 ### Datenschutz
 
-- **Internet nur für die Update-Suche.** Die App lädt nur `latest.json` und die APK aus diesem Repository. Es werden keine Daten gesendet.
+- **Internet nur für die Update-Suche.** Die App lädt nur `latest.json` und die APK aus diesem Repository (Releases). Es werden keine Daten gesendet.
 - Sie liest nur die YouTube-App, keine anderen Apps.
 - Gespeichert werden nur Zähler, Einstellungen und, falls eingeschaltet, das Diagnose-Protokoll, alles nur auf dem Gerät.
 
@@ -37,13 +37,13 @@ Eine kleine Android-App, die in der offiziellen YouTube-App automatisch auf den 
 3. **Einstellungen → Bedienungshilfen → YouTube Skip Helfer** einschalten.
 4. YouTube öffnen. Die Statusanzeige in der App wird grün, wenn alles läuft.
 
-> **Update von 1.1 oder älter:** Ab 1.2 ist die App mit einem neuen Schlüssel signiert. Deinstalliere die alte Version zuerst. Ab 1.4 kommen weitere Versionen über die Update-Funktion in der App.
+> **Update von 1.3 oder älter:** Ab 1.4 wird die App bei GitHub gebaut und mit einem neuen Schlüssel signiert. Deinstalliere die alte Version einmal zuerst. Danach kommen alle weiteren Versionen über die Update-Funktion in der App.
 
 ### Fire TV (Test)
 
 1. Auf dem Fire TV die App **Downloader** installieren und ihr in den Entwickleroptionen das Installieren unbekannter Apps erlauben.
 2. In Downloader den Direktlink zur APK eingeben:
-   `https://github.com/Scarhand1988/YouTubeSkipHelfer-APK/raw/refs/heads/main/YouTubeSkipHelfer-1.4.apk`
+   `https://github.com/Scarhand1988/YouTubeSkipHelfer-APK/releases/latest/download/YouTubeSkipHelfer.apk`
 3. Die Bedienungshilfe einschalten. Fehlt sie in den Fire-TV-Einstellungen, einmalig per ADB:
    ```
    adb shell settings put secure enabled_accessibility_services de.luca.youtubeskip/de.luca.youtubeskip.SkipService
@@ -78,7 +78,7 @@ A small Android app that automatically taps the **"Skip"** button in the officia
 
 ### Privacy
 
-- **Internet only for update checks.** The app only downloads `latest.json` and the APK from this repository. No data is sent.
+- **Internet only for update checks.** The app only downloads `latest.json` and the APK from this repository (releases). No data is sent.
 - It only reads the YouTube app, no other apps.
 - It only stores counters, settings and, if enabled, the diagnostics log, all on the device.
 
@@ -89,13 +89,13 @@ A small Android app that automatically taps the **"Skip"** button in the officia
 3. Turn on **Settings → Accessibility → YouTube Skip Helfer**.
 4. Open YouTube. The status in the app turns green when everything is running.
 
-> **Upgrading from 1.1 or older:** Since 1.2 the app is signed with a new key. Uninstall the old version first. From 1.4 on, updates arrive through the in-app update function.
+> **Upgrading from 1.3 or older:** From 1.4 on, the app is built by GitHub and signed with a new key. Uninstall the old version once first. After that, all updates arrive through the in-app update function.
 
 ### Fire TV (experimental)
 
 1. On the Fire TV, install the **Downloader** app and allow it to install unknown apps in Developer Options.
 2. In Downloader, enter the direct APK link:
-   `https://github.com/Scarhand1988/YouTubeSkipHelfer-APK/raw/refs/heads/main/YouTubeSkipHelfer-1.4.apk`
+   `https://github.com/Scarhand1988/YouTubeSkipHelfer-APK/releases/latest/download/YouTubeSkipHelfer.apk`
 3. Enable the accessibility service. If it is missing from the Fire TV settings, enable it once via ADB:
    ```
    adb shell settings put secure enabled_accessibility_services de.luca.youtubeskip/de.luca.youtubeskip.SkipService
@@ -109,3 +109,17 @@ It is not yet confirmed whether the Fire TV YouTube app exposes its buttons to a
 - Tested on a Google Pixel 7. Other devices and YouTube versions may behave differently. If YouTube changes its labels, the app may need an update.
 - Not an official Google or YouTube product and not affiliated with them. "YouTube" is a trademark of Google LLC.
 - Use at your own risk.
+
+---
+
+## Für den Betreuer: neue Version veröffentlichen
+
+Der Quellcode liegt im Ordner `quelle/` (apktool-Projekt). GitHub baut und signiert die App; der Schlüssel liegt nur als Secret bei GitHub.
+
+**Einmalig einrichten** (Settings → Secrets and variables → Actions → New repository secret):
+1. `KEYSTORE_PASSWORD`: langes, zufälliges Passwort (mindestens 20 Zeichen), zusätzlich im Passwort-Manager sichern.
+2. `KEY_ALIAS`: zum Beispiel `skiphelfer`.
+3. Actions → „Signaturschlüssel erzeugen (einmalig)“ → „Run workflow“. Im fertigen Lauf den Download „signaturschluessel“ öffnen.
+4. Den kompletten Inhalt von `KEYSTORE_BASE64.txt` als Secret `KEYSTORE_BASE64` eintragen. Die Schlüsseldatei aus dem Download im Passwort-Manager sichern.
+
+**Neue Version:** In `quelle/apktool.yml` `versionCode` und `versionName` erhöhen, dann Actions → „APK bauen und veröffentlichen“ → „Run workflow“. Der Lauf legt das Release an und aktualisiert `latest.json`; die App bietet das Update danach von selbst an.
