@@ -1,0 +1,64 @@
+name: Auria signieren
+
+# Signiert auria/Auria-Skipper-unsigniert.apk mit dem vorhandenen Schlüssel der 1.4.
+# Kein Release, keine Änderung an latest.json. Ergebnis: ein Download, 1 Tag verfügbar.
+on:
+  push:
+    branches: [auria-1.5.1-signieren]
+
+permissions:
+  contents: read
+
+env:
+  APK_SHA256: 8c716f4a886d9a4a4aceeba55b6abe656911e44a849626435c5276477a33c42e
+  ZERTIFIKAT: 798324abcb9bc54a5890a993f69ffc9bd16d782de18d13f3b56275b947ce176a
+
+jobs:
+  signieren:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Unsignierte APK prüfen
+        run: echo "$APK_SHA256  auria/Auria-Skipper-unsigniert.apk" | sha256sum -c -
+
+      - name: Geheimen Signaturschlüssel einrichten
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.p12"
+
+      - name: Signieren
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          SIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$SIGNER" sign --ks "$RUNNER_TEMP/release.p12" --ks-type PKCS12 --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEYSTORE_PASSWORD \
+            --out Auria-Skipper.apk auria/Auria-Skipper-unsigniert.apk
+
+      - name: Schlüsseldatei entfernen
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.p12"
+
+      - name: Zertifikat mit der 1.4 vergleichen
+        run: |
+          SIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$SIGNER" verify --print-certs Auria-Skipper.apk | tee "$RUNNER_TEMP/zertifikat.txt"
+          if ! grep -q "SHA-256 digest: $ZERTIFIKAT" "$RUNNER_TEMP/zertifikat.txt"; then
+            echo "::error::Anderes Zertifikat als bei der 1.4"
+            exit 1
+          fi
+          sha256sum Auria-Skipper.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: auria-signiert
+          path: Auria-Skipper.apk
+          retention-days: 1
+          if-no-files-found: error
